@@ -39,6 +39,7 @@ log = logging.getLogger("qqmusic-lyrics")
 
 DEBUG_PORT = 9223
 MOEKOE_WS_PORT = 6520
+MOEKOE_WS_PATHS = ("/moekoe", "/")
 LYRICS_FILE = "/tmp/lyrics-current.txt"
 META_FILE = "/tmp/lyrics-meta.json"
 COVER_FILE = "/tmp/lyrics-cover.jpg"
@@ -1026,17 +1027,19 @@ class LyricsBridge:
     def _moekoe_connect(self):
         """Connect to MoeKoeMusic's built-in WebSocket API server."""
         self._close_moekoe_ws()
-        try:
-            ws = WebSocket.connect(
-                f"ws://127.0.0.1:{self.moekoe_port}/", timeout=5
-            )
-            # Short socket timeout keeps the steady-refresh loop responsive;
-            # gaps between messages are bridged by wall-clock extrapolation.
-            ws.settimeout(0.05)
-            return ws
-        except Exception as e:
-            log.debug(f"moekoe connect error: {e}")
-            return None
+        for path in MOEKOE_WS_PATHS:
+            try:
+                ws = WebSocket.connect(
+                    f"ws://127.0.0.1:{self.moekoe_port}{path}", timeout=5
+                )
+                # Short socket timeout keeps the steady-refresh loop responsive;
+                # gaps between messages are bridged by wall-clock extrapolation.
+                ws.settimeout(0.05)
+                log.info(f"Connected to MoeKoeMusic WebSocket at {path}")
+                return ws
+            except Exception as e:
+                log.debug(f"moekoe connect error at {path}: {e}")
+        return None
 
     def _close_moekoe_ws(self):
         if self._moekoe_ws:
@@ -1377,7 +1380,7 @@ class LyricsBridge:
                 player_type = read_plasmoid_player_type()
                 if player_type == 3:
                     if not self._moekoe_logged:
-                        log.info(f"Player type 3: MoeKoeMusic (ws://127.0.0.1:{self.moekoe_port}/)")
+                        log.info(f"Player type 3: MoeKoeMusic (port {self.moekoe_port})")
                         self._moekoe_logged = True
                     self._run_moekoe()
                     continue
