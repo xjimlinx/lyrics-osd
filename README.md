@@ -145,7 +145,7 @@ systemctl --user restart qqmusic-lyrics-bridge   # 重启
 ```
 QQ Music (Electron) ──CDP 9223──┐
                                 ├─▶ qqmusic-lyrics-bridge (Python 标准库)
-MoeKoeMusic (Electron) ──WS 6520┘
+MoeKoeMusic (Electron) ──WS 6520/moekoe┘
                                     │  写入 /tmp/lyrics-current.txt
                                     │       /tmp/lyrics-meta.json
                                     ▼
